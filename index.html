@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تعليم الحروف العربية للصغار</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1d70b8" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: #f6fbff; color: #12263a; padding: 16px; }
+    header { text-align: center; margin-bottom: 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #1d70b8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; max-width: 720px; margin: 0 auto 20px; }
+    .letter-btn {
+      background: #fff; border: 2px solid #cfe3f5; border-radius: 12px;
+      padding: 10px 4px; font-size: 1.4rem; font-weight: 700; cursor: pointer;
+      transition: 0.15s; color: #12263a;
+    }
+    .letter-btn.active, .letter-btn:hover { background: #1d70b8; color: #fff; border-color: #1d70b8; }
+    .stage {
+      max-width: 720px; margin: 0 auto; background: #fff; border-radius: 16px;
+      padding: 16px; box-shadow: 0 6px 20px rgba(29,112,184,0.08); text-align: center;
+    }
+    .current-letter { font-size: 4.5rem; font-weight: 800; color: #1d70b8; line-height: 1.1; }
+    .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+    button.action {
+      border: 0; border-radius: 10px; padding: 10px 16px; font-size: 1rem;
+      cursor: pointer; background: #1d70b8; color: #fff; font-weight: 600;
+    }
+    button.action.secondary { background: #e6eff8; color: #12263a; }
+    canvas {
+      width: 100%; max-width: 420px; height: 240px; border: 2px dashed #9fc5e8;
+      border-radius: 14px; background: #fcfefe; touch-action: none; display: block; margin: 10px auto 0;
+    }
+    .hint { font-size: 0.9rem; color: #52677a; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>تعليم الحروف العربية للصغار</h1>
+    <div>اضغط على الحرف لسماعه، ثم اكتب شكله في لوحة الرسم</div>
+  </header>
+
+  <div class="grid" id="lettersGrid"></div>
+
+  <div class="stage">
+    <div class="current-letter" id="currentLetter">أ</div>
+    <div class="controls">
+      <button class="action" id="speakBtn">🔊 انطق الحرف</button>
+      <button class="action secondary" id="clearBtn">🧹 مسح اللوحة</button>
+    </div>
+    <canvas id="pad" width="420" height="240"></canvas>
+    <div class="hint">ارسم الحرف بإصبعك أو القلم</div>
+  </div>
+
+  <script>
+    const letters = [
+      "أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص",
+      "ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"
+    ];
+
+    const grid = document.getElementById("lettersGrid");
+    const currentEl = document.getElementById("currentLetter");
+    const speakBtn = document.getElementById("speakBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const canvas = document.getElementById("pad");
+    const ctx = canvas.getContext("2d");
+
+    let activeLetter = letters[0];
+
+    function speakLetter(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderLetters() {
+      grid.innerHTML = "";
+      letters.forEach((l) => {
+        const btn = document.createElement("button");
+        btn.className = "letter-btn" + (l === activeLetter ? " active" : "");
+        btn.textContent = l;
+        btn.onclick = () => {
+          activeLetter = l;
+          currentEl.textContent = l;
+          renderLetters();
+          speakLetter(l);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    let drawing = false;
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#12263a";
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    function endDraw() { drawing = false; }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.addEventListener("pointerdown", startDraw);
+    canvas.addEventListener("pointermove", moveDraw);
+    window.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    speakBtn.onclick = () => speakLetter(activeLetter);
+    clearBtn.onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    renderLetters();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

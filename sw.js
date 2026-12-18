@@ -1,4 +1,4 @@
-const CACHE_NAME = "arabic-letters-v2";
+const CACHE_NAME = "arabic-letters-v3";
 const ASSETS = [
   "./",
   "./index.html",

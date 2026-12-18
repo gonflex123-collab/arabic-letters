@@ -112,36 +112,43 @@
       "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "هـ": "هاء", "و": "واو", "ي": "ياء"
     };
 
-    const AUDIO_MAP = {
-      "أ": "./audio/01_alif.mp3",
-      "ب": "./audio/02_baa.mp3",
-      "ت": "./audio/03_taa.mp3",
-      "ث": "./audio/04_thaa.mp3",
-      "ج": "./audio/05_jeem.mp3",
-      "ح": "./audio/06_haa.mp3",
-      "خ": "./audio/07_khaa.mp3",
-      "د": "./audio/08_daal.mp3",
-      "ذ": "./audio/09_dhaal.mp3",
-      "ر": "./audio/10_raa.mp3",
-      "ز": "./audio/11_zay.mp3",
-      "س": "./audio/12_seen.mp3",
-      "ش": "./audio/13_sheen.mp3",
-      "ص": "./audio/14_saad.mp3",
-      "ض": "./audio/15_daad.mp3",
-      "ط": "./audio/16_taa2.mp3",
-      "ظ": "./audio/17_dhaa2.mp3",
-      "ع": "./audio/18_ayn.mp3",
-      "غ": "./audio/19_ghayn.mp3",
-      "ف": "./audio/20_faa.mp3",
-      "ق": "./audio/21_qaaf.mp3",
-      "ك": "./audio/22_kaaf.mp3",
-      "ل": "./audio/23_laam.mp3",
-      "م": "./audio/24_meem.mp3",
-      "ن": "./audio/25_noon.mp3",
-      "هـ": "./audio/26_haa2.mp3",
-      "و": "./audio/27_waaw.mp3",
-      "ي": "./audio/28_yaa.mp3"
+    const AUDIO_BASE_URL = "https://gonflex123-collab.github.io/arabic-letters/audio/";
+
+    const AUDIO_FILES = {
+      "أ": "01_alif.mp3",
+      "ب": "02_baa.mp3",
+      "ت": "03_taa.mp3",
+      "ث": "04_thaa.mp3",
+      "ج": "05_jeem.mp3",
+      "ح": "06_haa.mp3",
+      "خ": "07_khaa.mp3",
+      "د": "08_daal.mp3",
+      "ذ": "09_dhaal.mp3",
+      "ر": "10_raa.mp3",
+      "ز": "11_zay.mp3",
+      "س": "12_seen.mp3",
+      "ش": "13_sheen.mp3",
+      "ص": "14_saad.mp3",
+      "ض": "15_daad.mp3",
+      "ط": "16_taa2.mp3",
+      "ظ": "17_dhaa2.mp3",
+      "ع": "18_ayn.mp3",
+      "غ": "19_ghayn.mp3",
+      "ف": "20_faa.mp3",
+      "ق": "21_qaaf.mp3",
+      "ك": "22_kaaf.mp3",
+      "ل": "23_laam.mp3",
+      "م": "24_meem.mp3",
+      "ن": "25_noon.mp3",
+      "هـ": "26_haa2.mp3",
+      "و": "27_waaw.mp3",
+      "ي": "28_yaa.mp3"
     };
+
+    function getAudioUrl(letter) {
+      const file = AUDIO_FILES[letter];
+      return file ? `${AUDIO_BASE_URL}${file}` : null;
+    }
 
     let selectedLetter = LETTERS[0];
     let audioCtx = null;
@@ -185,7 +192,7 @@
           statusText.textContent = `جاري نطق: ${label}`;
         };
         utter.onerror = () => {
-          statusText.textContent = `تنبيه "${label}" (محرك نطق أندرويد غير متاح).`;
+          statusText.textContent = `تنبيه "${label}" (الملف غير متاح ومحرك أندرويد صامت).`;
         };
         window.speechSynthesis.speak(utter);
         return true;
@@ -196,7 +203,7 @@
 
     function speakLetter(letter) {
       const label = LETTER_NAMES[letter] || letter;
-      const src = AUDIO_MAP[letter];
+      const src = getAudioUrl(letter);
 
       if (currentAudio) {
         currentAudio.pause();
@@ -207,14 +214,23 @@
       if (src) {
         const audio = new Audio(src);
         currentAudio = audio;
+        statusText.textContent = `جاري تحميل صوت: ${label}...`;
+
         audio.play()
           .then(() => {
             statusText.textContent = `جاري تشغيل صوت: ${label}`;
           })
-          .catch(() => {
+          .catch(async () => {
+            let reason = "تعذر تشغيل الملف الصوتي";
+            try {
+              const res = await fetch(src, { method: "HEAD" });
+              if (!res.ok) reason = `الملف غير موجود (${res.status})`;
+            } catch (_) {
+              reason = "تعذر الوصول إلى رابط الصوت";
+            }
             playBeep(560, 0.16);
             if (!trySpeechSynthesis(label)) {
-              statusText.textContent = `تم تشغيل تنبيه "${label}" (ارفع ملفات MP3 في مجلد audio).`;
+              statusText.textContent = `${reason} لـ "${label}" — تم تشغيل تنبيه.`;
             }
           });
         return;

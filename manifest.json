@@ -1,0 +1,10 @@
+{
+  "name": "تعليم الحروف العربية للصغار",
+  "short_name": "الحروف",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6fbff",
+  "theme_color": "#1d70b8",
+  "dir": "rtl",
+  "lang": "ar"
+}

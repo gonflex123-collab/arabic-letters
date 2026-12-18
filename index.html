@@ -8,12 +8,7 @@
   <meta name="theme-color" content="#1d70b8" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      background: #f6fbff;
-      color: #0f172a;
-      padding: 16px;
-    }
+    body { margin: 0; background: #f6fbff; color: #0f172a; padding: 16px; }
     .app { max-width: 900px; margin: 0 auto; }
     h1 { margin: 0 0 12px; font-size: 1.5rem; text-align: center; }
     .grid {
@@ -30,60 +25,30 @@
       background: #fff;
       cursor: pointer;
     }
-    .letter-btn.active {
-      background: #1d70b8;
-      color: #fff;
-      border-color: #1d70b8;
-    }
-    .panel {
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-    }
+    .letter-btn.active { background: #1d70b8; color: #fff; border-color: #1d70b8; }
+    .panel { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 16px; }
     .top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
     }
     .current-letter { font-size: 2.2rem; font-weight: 700; color: #1d70b8; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button.ctrl {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 10px;
-      background: #1d70b8;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 10px 14px; border: none; border-radius: 10px;
+      background: #1d70b8; color: #fff; font-weight: 600; cursor: pointer;
     }
     button.ctrl.secondary { background: #475569; }
     canvas {
-      width: 100%;
-      height: 280px;
-      border: 2px dashed #94a3b8;
-      border-radius: 12px;
-      background: #ffffff;
-      touch-action: none;
-      display: block;
+      width: 100%; height: 280px; border: 2px dashed #94a3b8;
+      border-radius: 12px; background: #ffffff; touch-action: none; display: block;
     }
-    .status {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: #334155;
-      min-height: 20px;
-    }
+    .status { margin-top: 10px; font-size: 0.9rem; color: #334155; min-height: 20px; }
   </style>
 </head>
 <body>
   <div class="app">
     <h1>تعليم الحروف العربية</h1>
-
     <div class="grid" id="lettersGrid"></div>
-
     <div class="panel">
       <div class="top-row">
         <div>الحرف الحالي: <span class="current-letter" id="currentLetter">أ</span></div>
@@ -92,7 +57,6 @@
           <button class="ctrl secondary" id="clearBtn" type="button">مسح اللوحة</button>
         </div>
       </div>
-
       <canvas id="drawCanvas" width="800" height="320"></canvas>
       <div class="status" id="statusText">اختر حرفًا ثم اضغط "انطق الحرف" أو ارسم على اللوحة.</div>
     </div>
@@ -112,42 +76,17 @@
       "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "هـ": "هاء", "و": "واو", "ي": "ياء"
     };
 
-    const AUDIO_BASE_URL = "https://gonflex123-collab.github.io/arabic-letters/audio/";
-
-    const AUDIO_FILES = {
-      "أ": "01_alif.mp3",
-      "ب": "02_baa.mp3",
-      "ت": "03_taa.mp3",
-      "ث": "04_thaa.mp3",
-      "ج": "05_jeem.mp3",
-      "ح": "06_haa.mp3",
-      "خ": "07_khaa.mp3",
-      "د": "08_daal.mp3",
-      "ذ": "09_dhaal.mp3",
-      "ر": "10_raa.mp3",
-      "ز": "11_zay.mp3",
-      "س": "12_seen.mp3",
-      "ش": "13_sheen.mp3",
-      "ص": "14_saad.mp3",
-      "ض": "15_daad.mp3",
-      "ط": "16_taa2.mp3",
-      "ظ": "17_dhaa2.mp3",
-      "ع": "18_ayn.mp3",
-      "غ": "19_ghayn.mp3",
-      "ف": "20_faa.mp3",
-      "ق": "21_qaaf.mp3",
-      "ك": "22_kaaf.mp3",
-      "ل": "23_laam.mp3",
-      "م": "24_meem.mp3",
-      "ن": "25_noon.mp3",
-      "هـ": "26_haa2.mp3",
-      "و": "27_waaw.mp3",
-      "ي": "28_yaa.mp3"
+    // حط هنا روابط مباشرة لأي مصدر صوتي خارجي شغال (MP3/OGG)
+    const EXTERNAL_AUDIO_URLS = {
+      "أ": "",
+      "ب": "",
+      "ت": ""
+      // تقدر تضيف باقي الحروف هنا أو تستخدم دالة buildExternalUrl
     };
 
-    function getAudioUrl(letter) {
-      const file = AUDIO_FILES[letter];
-      return file ? `${AUDIO_BASE_URL}${file}` : null;
+    function getExternalAudioUrl(letter) {
+      if (EXTERNAL_AUDIO_URLS[letter]) return EXTERNAL_AUDIO_URLS[letter];
+      return null;
     }
 
     let selectedLetter = LETTERS[0];
@@ -188,12 +127,8 @@
         const utter = new SpeechSynthesisUtterance(label);
         utter.lang = "ar-SA";
         utter.rate = 0.85;
-        utter.onstart = () => {
-          statusText.textContent = `جاري نطق: ${label}`;
-        };
-        utter.onerror = () => {
-          statusText.textContent = `تنبيه "${label}" (الملف غير متاح ومحرك أندرويد صامت).`;
-        };
+        utter.onstart = () => { statusText.textContent = `جاري نطق: ${label}`; };
+        utter.onerror = () => { statusText.textContent = `تنبيه "${label}" (لا يوجد مصدر خارجي نشط).`; };
         window.speechSynthesis.speak(utter);
         return true;
       } catch (_) {
@@ -203,7 +138,7 @@
 
     function speakLetter(letter) {
       const label = LETTER_NAMES[letter] || letter;
-      const src = getAudioUrl(letter);
+      const src = getExternalAudioUrl(letter);
 
       if (currentAudio) {
         currentAudio.pause();
@@ -214,23 +149,14 @@
       if (src) {
         const audio = new Audio(src);
         currentAudio = audio;
-        statusText.textContent = `جاري تحميل صوت: ${label}...`;
+        statusText.textContent = `جاري تحميل صوت خارجي لـ: ${label}...`;
 
         audio.play()
-          .then(() => {
-            statusText.textContent = `جاري تشغيل صوت: ${label}`;
-          })
-          .catch(async () => {
-            let reason = "تعذر تشغيل الملف الصوتي";
-            try {
-              const res = await fetch(src, { method: "HEAD" });
-              if (!res.ok) reason = `الملف غير موجود (${res.status})`;
-            } catch (_) {
-              reason = "تعذر الوصول إلى رابط الصوت";
-            }
+          .then(() => { statusText.textContent = `جاري تشغيل صوت: ${label}`; })
+          .catch(() => {
             playBeep(560, 0.16);
             if (!trySpeechSynthesis(label)) {
-              statusText.textContent = `${reason} لـ "${label}" — تم تشغيل تنبيه.`;
+              statusText.textContent = `تعذر تشغيل المصدر الخارجي لـ "${label}" — تم تشغيل تنبيه.`;
             }
           });
         return;
@@ -238,7 +164,7 @@
 
       playBeep(560, 0.16);
       if (!trySpeechSynthesis(label)) {
-        statusText.textContent = `تم تشغيل تنبيه "${label}".`;
+        statusText.textContent = `تنبيه "${label}" (أضف رابط مصدر خارجي في EXTERNAL_AUDIO_URLS).`;
       }
     }
 
@@ -259,14 +185,12 @@
       });
     }
 
-    // لوحة الرسم
     const canvas = document.getElementById("drawCanvas");
     const ctx = canvas.getContext("2d");
     ctx.lineWidth = 10;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.strokeStyle = "#0f172a";
-
     let drawing = false;
 
     function getPos(e) {
@@ -278,31 +202,19 @@
         y: ((clientY - rect.top) / rect.height) * canvas.height
       };
     }
-
     function startDraw(e) {
-      e.preventDefault();
-      drawing = true;
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
+      e.preventDefault(); drawing = true;
+      const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
     }
-
     function moveDraw(e) {
-      if (!drawing) return;
-      e.preventDefault();
-      const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
+      if (!drawing) return; e.preventDefault();
+      const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke();
     }
-
-    function stopDraw() {
-      drawing = false;
-    }
+    function stopDraw() { drawing = false; }
 
     canvas.addEventListener("mousedown", startDraw);
     canvas.addEventListener("mousemove", moveDraw);
     window.addEventListener("mouseup", stopDraw);
-
     canvas.addEventListener("touchstart", startDraw, { passive: false });
     canvas.addEventListener("touchmove", moveDraw, { passive: false });
     window.addEventListener("touchend", stopDraw);

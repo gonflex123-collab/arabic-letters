@@ -112,8 +112,40 @@
       "ك": "كاف", "ل": "لام", "م": "ميم", "ن": "نون", "هـ": "هاء", "و": "واو", "ي": "ياء"
     };
 
+    const AUDIO_MAP = {
+      "أ": "./audio/01_alif.mp3",
+      "ب": "./audio/02_baa.mp3",
+      "ت": "./audio/03_taa.mp3",
+      "ث": "./audio/04_thaa.mp3",
+      "ج": "./audio/05_jeem.mp3",
+      "ح": "./audio/06_haa.mp3",
+      "خ": "./audio/07_khaa.mp3",
+      "د": "./audio/08_daal.mp3",
+      "ذ": "./audio/09_dhaal.mp3",
+      "ر": "./audio/10_raa.mp3",
+      "ز": "./audio/11_zay.mp3",
+      "س": "./audio/12_seen.mp3",
+      "ش": "./audio/13_sheen.mp3",
+      "ص": "./audio/14_saad.mp3",
+      "ض": "./audio/15_daad.mp3",
+      "ط": "./audio/16_taa2.mp3",
+      "ظ": "./audio/17_dhaa2.mp3",
+      "ع": "./audio/18_ayn.mp3",
+      "غ": "./audio/19_ghayn.mp3",
+      "ف": "./audio/20_faa.mp3",
+      "ق": "./audio/21_qaaf.mp3",
+      "ك": "./audio/22_kaaf.mp3",
+      "ل": "./audio/23_laam.mp3",
+      "م": "./audio/24_meem.mp3",
+      "ن": "./audio/25_noon.mp3",
+      "هـ": "./audio/26_haa2.mp3",
+      "و": "./audio/27_waaw.mp3",
+      "ي": "./audio/28_yaa.mp3"
+    };
+
     let selectedLetter = LETTERS[0];
     let audioCtx = null;
+    let currentAudio = null;
 
     const gridEl = document.getElementById("lettersGrid");
     const currentLetterEl = document.getElementById("currentLetter");
@@ -142,29 +174,54 @@
       } catch (_) {}
     }
 
+    function trySpeechSynthesis(label) {
+      if (!("speechSynthesis" in window)) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(label);
+        utter.lang = "ar-SA";
+        utter.rate = 0.85;
+        utter.onstart = () => {
+          statusText.textContent = `جاري نطق: ${label}`;
+        };
+        utter.onerror = () => {
+          statusText.textContent = `تنبيه "${label}" (محرك نطق أندرويد غير متاح).`;
+        };
+        window.speechSynthesis.speak(utter);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function speakLetter(letter) {
       const label = LETTER_NAMES[letter] || letter;
-      playBeep(560, 0.16);
+      const src = AUDIO_MAP[letter];
 
-      let ttsStarted = false;
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(label);
-          utter.lang = "ar-SA";
-          utter.rate = 0.85;
-          utter.onstart = () => {
-            statusText.textContent = `جاري نطق: ${label}`;
-          };
-          utter.onerror = () => {
-            statusText.textContent = `تم تشغيل تنبيه "${label}" (محرك نطق أندرويد غير متاح داخل التطبيق).`;
-          };
-          window.speechSynthesis.speak(utter);
-          ttsStarted = true;
-        } catch (_) {}
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
       }
 
-      if (!ttsStarted) {
+      if (src) {
+        const audio = new Audio(src);
+        currentAudio = audio;
+        audio.play()
+          .then(() => {
+            statusText.textContent = `جاري تشغيل صوت: ${label}`;
+          })
+          .catch(() => {
+            playBeep(560, 0.16);
+            if (!trySpeechSynthesis(label)) {
+              statusText.textContent = `تم تشغيل تنبيه "${label}" (ارفع ملفات MP3 في مجلد audio).`;
+            }
+          });
+        return;
+      }
+
+      playBeep(560, 0.16);
+      if (!trySpeechSynthesis(label)) {
         statusText.textContent = `تم تشغيل تنبيه "${label}".`;
       }
     }
